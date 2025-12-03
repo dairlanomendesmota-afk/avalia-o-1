@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Galeria do Papai Noel — Feito por Arthur Pereira</title>
+  <style>
+    :root{--gap:12px;--bg:#0f172a;--card:#0b1220;--text:#e6eef8}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#071021 0%,#0b1526 100%);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    header{padding:20px 24px;display:flex;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:1.25rem}
+    .credit{font-size:.9rem;opacity:.9}
+    main{padding:12px;flex:1}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--gap)}
+    .card{background:rgba(255,255,255,0.03);border-radius:12px;padding:8px;overflow:hidden;position:relative;cursor:pointer;transition:transform .18s ease, box-shadow .18s ease}
+    .card:focus{outline:3px solid rgba(255,255,255,0.06)}
+    .card img{width:100%;height:220px;object-fit:cover;border-radius:8px}
+    .caption{padding:8px 6px;font-size:.95rem}
+    .modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,12,0.7);visibility:hidden;opacity:0;transition:opacity .18s ease, visibility .18s}
+    .modal.open{visibility:visible;opacity:1}
+    .modal-content{max-width:90vw;max-height:90vh;background:var(--card);padding:12px;border-radius:10px;box-shadow:0 10px 30px rgba(2,6,23,.6);display:flex;flex-direction:column}
+    .modal-img{max-width:calc(90vw - 48px);max-height:calc(80vh - 80px);object-fit:contain;border-radius:6px}
+    .controls{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+    .btn{background:rgba(255,255,255,0.04);border:none;padding:8px 12px;border-radius:8px;color:var(--text);cursor:pointer}
+    .btn:focus{outline:2px solid rgba(255,255,255,0.06)}
+    footer{padding:12px 24px;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,0.08));font-size:.9rem}
+    @media (max-width:500px){.card img{height:150px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Galeria do Papai Noel</h1>
+    <div class="credit">Feito por <strong>Arthur Pereira</strong></div>
+  </header>
+  <main>
+    <div class="grid" id="gallery"></div>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-label="Visualizador de imagem">
+      <img id="modalImage" class="modal-img" alt="">
+      <div class="controls">
+        <div>
+          <button class="btn" id="prev">⟨ Anterior</button>
+          <button class="btn" id="next">Próximo ⟩</button>
+        </div>
+        <div>
+          <button class="btn" id="download">Baixar</button>
+          <button class="btn" id="close">Fechar ✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Galeria de Papai Noel — <strong>Feito por Arthur Pereira</strong></footer>
+
+  <script>
+    // Lista de imagens (substitua as URLs pelas suas imagens se quiser)
+    const images = [
+      'https://i.imgur.com/3ZQ3Z6K.jpg',
+      'https://i.imgur.com/8Km9tLL.jpg',
+      'https://i.imgur.com/1Jg6FvK.jpg',
+      'https://i.imgur.com/9Yq6F3B.jpg',
+      'https://i.imgur.com/0KfK0ZV.jpg',
+      'https://i.imgur.com/uZ7K6Yb.jpg'
+    ];
+
+    // Legendas correspondentes
+    const captions = [
+      'Papai Noel sorridente',
+      'Papai Noel com presentes',
+      'Retrato do Papai Noel',
+      'Papai Noel no trenó',
+      'Papai Noel e a rena',
+      'Papai Noel clássico'
+    ];
+
+    const gallery = document.getElementById('gallery');
+    const modal = document.getElementById('modal');
+    const modalImage = document.getElementById('modalImage');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const closeBtn = document.getElementById('close');
+    const downloadBtn = document.getElementById('download');
+
+    let current = 0;
+
+    function buildGallery(){
+      images.forEach((src, i) => {
+        const card = document.createElement('button');
+        card.className = 'card';
+        card.setAttribute('aria-label', captions[i] || 'Imagem ' + (i+1));
+        card.innerHTML = `\n          <img loading="lazy" src="${src}" alt="${captions[i] || 'Papai Noel'}">\n          <div class="caption">${captions[i] || ''}</div>`;
+        card.addEventListener('click', () => openModal(i));
+        gallery.appendChild(card);
+      });
+    }
+
+    function openModal(index){
+      current = index;
+      modalImage.src = images[current];
+      modalImage.alt = captions[current] || 'Papai Noel';
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+    }
+
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      modalImage.src = '';
+    }
+
+    function showNext(){ current = (current + 1) % images.length; openModal(current); }
+    function showPrev(){ current = (current - 1 + images.length) % images.length; openModal(current); }
+
+    prevBtn.addEventListener('click', showPrev);
+    nextBtn.addEventListener('click', showNext);
+    closeBtn.addEventListener('click', closeModal);
+
+    downloadBtn.addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = images[current];
+      a.download = `papai-noel-${current+1}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    // Fechar com ESC e navegar com setas
+    document.addEventListener('keydown', (e) => {
+      if(modal.classList.contains('open')){
+        if(e.key === 'Escape') closeModal();
+        if(e.key === 'ArrowRight') showNext();
+        if(e.key === 'ArrowLeft') showPrev();
+      }
+    });
+
+    // Fechar ao clicar fora da imagem
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+    buildGallery();
+  </script>
+</body>
+</html>
